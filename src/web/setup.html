@@ -66,7 +66,7 @@
       <div class="flex flex-col gap-space-xs">
         <h1 class="text-headline-lg tracking-tight">Bienvenido a WhatsApp Media Bot</h1>
         <p class="text-on-surface-variant max-w-2xl leading-relaxed">
-          Configura las cookies de Instagram y X y decide si quieres respaldo en Google Drive. Después vinculas WhatsApp y el bot empieza a descargar los links de tus grupos.
+          Revisa las cookies y Google Drive; después vinculas WhatsApp.
         </p>
       </div>
     </div>
@@ -80,13 +80,18 @@
             <h2 class="text-headline-md">Cookies de Instagram y X / Twitter</h2>
           </div>
           <p class="text-body-sm text-on-surface-variant">
-            gallery-dl usa tus sesiones para descargar carruseles, reels y publicaciones que piden iniciar sesión. Si las cookies actuales ya funcionan, puedes saltar este paso.
+            Necesarias para carruseles, reels y posts que piden sesión.
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-space-xs shrink-0" id="cookie-pills"></div>
+        <div class="flex flex-wrap items-center gap-space-xs shrink-0">
+          <div class="flex flex-wrap items-center gap-space-xs" id="cookie-pills"></div>
+          <button type="button" id="btn-update" class="hidden h-6 px-space-sm rounded bg-surface-container-high hover:bg-surface-bright font-mono text-code-sm items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">refresh</span>Actualizar
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-col gap-space-md bg-surface-container rounded-lg p-space-md">
+      <div class="flex flex-col gap-space-md bg-surface-container rounded-lg p-space-md" id="cookie-methods">
         <div class="flex flex-col sm:flex-row gap-space-xs bg-surface-container-lowest p-space-xs rounded" role="tablist">
           <button role="tab" data-tab="browser" class="tab flex-1 flex items-center justify-center gap-space-xs py-space-xs px-space-sm rounded text-body-sm transition-all">
             <span class="material-symbols-outlined text-[16px] text-primary">travel_explore</span>
@@ -103,13 +108,12 @@
 
         <!-- Extraer del navegador -->
         <div class="tab-panel flex flex-col gap-space-md" data-panel="browser">
-          <span class="font-mono text-code-sm text-outline">ELIGE EL NAVEGADOR DONDE TIENES SESIÓN EN INSTAGRAM Y X</span>
+          <span class="font-mono text-code-sm text-outline">NAVEGADOR CON SESIÓN EN INSTAGRAM Y X</span>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm" id="browsers"></div>
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-space-md pt-space-xs">
+          <div class="flex pt-space-xs">
             <button id="btn-browser" type="button" class="action w-full sm:w-auto px-space-lg py-space-sm bg-primary text-on-primary rounded text-body-sm font-semibold flex items-center justify-center gap-space-xs hover:bg-primary-fixed-dim transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-wait">
               <span class="material-symbols-outlined text-[18px]">key</span><span class="whitespace-nowrap">Extraer cookies de Instagram y X</span>
             </button>
-            <span class="font-mono text-code-sm text-outline text-center sm:text-right">Usa yt-dlp en tu equipo. Si falla, cierra ese navegador y reintenta desde otro.</span>
           </div>
         </div>
 
@@ -147,13 +151,16 @@
         </div>
 
         <!-- Log de resultados -->
-        <div class="bg-surface-container-lowest rounded p-space-sm flex flex-col gap-1 font-mono text-code-sm">
+        <div class="hidden bg-surface-container-lowest rounded p-space-sm flex-col gap-1 font-mono text-code-sm" id="log-box">
           <div class="flex items-center justify-between text-outline">
             <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">terminal</span>REGISTRO</span>
             <span class="font-medium" id="log-state"></span>
           </div>
-          <div class="text-on-surface-variant pt-1 leading-relaxed whitespace-pre-wrap break-words" id="log"><span class="text-outline">Sin acciones todavía.</span></div>
+          <div class="text-on-surface-variant pt-1 leading-relaxed whitespace-pre-wrap break-words" id="log"></div>
         </div>
+        <p class="flex items-center gap-space-xs font-mono text-code-sm text-outline">
+          <span class="material-symbols-outlined text-[14px]">lock</span>Se guardan sin cifrar en data/ (excluido de git). No compartas esa carpeta.
+        </p>
       </div>
     </section>
 
@@ -165,7 +172,7 @@
           <h2 class="text-headline-md">Almacenamiento y Google Drive</h2>
         </div>
         <p class="text-body-sm text-on-surface-variant">
-          Los archivos siempre se guardan en tu disco por grupo y plataforma. Opcionalmente se sube una copia a Google Drive.
+          Todo se guarda en tu disco; Drive es una copia opcional.
         </p>
       </div>
       <div class="bg-surface-container rounded-lg p-space-md flex flex-col gap-space-md">
@@ -185,7 +192,7 @@
             <span class="absolute top-[3px] left-[3px] w-3.5 h-3.5 bg-on-surface peer-checked:bg-on-primary rounded-full transition-transform peer-checked:translate-x-4"></span>
           </span>
         </label>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+        <div class="hidden grid-cols-1 md:grid-cols-2 gap-space-md" id="drive-folders">
           <div class="bg-surface-container-lowest p-space-md rounded flex flex-col gap-space-sm min-w-0">
             <span class="font-mono text-code-sm text-outline">CARPETA LOCAL</span>
             <div class="flex items-center gap-space-sm min-w-0">
@@ -206,19 +213,13 @@
       </div>
     </section>
 
-    <!-- Iniciar -->
-    <div class="flex flex-col gap-space-md">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-space-md bg-surface-container-low p-space-lg rounded-xl">
-        <span class="text-body-sm text-on-surface-variant">Grupos monitoreados: <span class="text-on-surface" id="groups"></span></span>
-        <button id="btn-start" type="button" class="action w-full sm:w-auto px-space-xl py-space-md bg-primary text-on-primary rounded text-headline-sm flex items-center justify-center gap-space-sm hover:bg-primary-fixed-dim transition-all group active:scale-[0.99] disabled:opacity-60 disabled:cursor-wait">
-          <span>Iniciar bot y vincular WhatsApp</span>
-          <span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
-        </button>
-      </div>
-      <p class="flex items-center justify-center gap-space-xs text-center px-space-md font-mono text-code-sm text-outline">
-        <span class="material-symbols-outlined text-[16px]">info</span>
-        Las cookies se guardan sin cifrar en data/ (excluido de git). No compartas esa carpeta.
-      </p>
+    <!-- Iniciar: fija abajo para que siempre se vea -->
+    <div class="sticky bottom-space-md z-40 flex flex-col sm:flex-row items-center justify-between gap-space-md bg-surface-container-high/95 backdrop-blur-md p-space-md rounded-xl shadow-2xl ring-1 ring-outline-variant/50">
+      <span class="text-body-sm text-on-surface-variant">Grupos: <span class="text-on-surface" id="groups"></span></span>
+      <button id="btn-start" type="button" class="action w-full sm:w-auto px-space-xl py-space-md bg-primary text-on-primary rounded text-headline-sm flex items-center justify-center gap-space-sm hover:bg-primary-fixed-dim transition-all group active:scale-[0.99] disabled:opacity-60 disabled:cursor-wait">
+        <span>Continuar a WhatsApp</span>
+        <span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+      </button>
     </div>
   </main>
 
@@ -291,6 +292,14 @@
       $("cookie-pills").replaceChildren(pill("Instagram", st.instagramCookies), pill("X", st.twitterCookies));
     }
 
+    // Con ambas cookies listas, las opciones se esconden detrás de "Actualizar"
+    function showMethods(show) {
+      $("cookie-methods").classList.toggle("hidden", !show);
+      $("btn-update").classList.toggle("hidden", show);
+      $("btn-update").classList.toggle("flex", !show);
+    }
+    $("btn-update").addEventListener("click", () => showMethods(true));
+
     function renderBrowsers(browsers) {
       $("browsers").replaceChildren(...browsers.map((b, i) => {
         const [icon, color] = BROWSER_ICONS[b] ?? ["language", "text-secondary"];
@@ -318,12 +327,19 @@
       $("local-dir").textContent = st.downloadsDir;
       $("local-dir").title = st.downloadsDir;
       $("drive-folder").textContent = st.gdriveFolderId ?? "Raíz de Drive";
+      showFolders();
     }
+    function showFolders() {
+      const on = $("drive-toggle").checked;
+      $("drive-folders").classList.toggle("grid", on);
+      $("drive-folders").classList.toggle("hidden", !on);
+    }
+    $("drive-toggle").addEventListener("change", showFolders);
 
     // --- Registro de acciones
     let logEmpty = true;
     function log(kind, text) {
-      if (logEmpty) $("log").replaceChildren(), (logEmpty = false);
+      if (logEmpty) $("log").replaceChildren(), $("log-box").classList.replace("hidden", "flex"), (logEmpty = false);
       const line = document.createElement("div");
       const time = document.createElement("span");
       time.className = "text-outline";
@@ -337,7 +353,7 @@
       $("log-state").className = "font-medium " + { ok: "text-primary", error: "text-error", info: "text-tertiary" }[kind];
     }
 
-    async function runStep(startText, okText, request) {
+    async function runStep(startText, okText, request, hint) {
       document.querySelectorAll(".action").forEach((b) => (b.disabled = true));
       log("info", startText);
       try {
@@ -345,7 +361,7 @@
         log("ok", okText);
         renderCookies((await getStatus()).settings);
       } catch (e) {
-        log("error", e.message);
+        log("error", hint ? e.message + "\n" + hint : e.message);
       } finally {
         document.querySelectorAll(".action").forEach((b) => (b.disabled = false));
       }
@@ -354,7 +370,8 @@
     $("btn-browser").addEventListener("click", () => {
       const browser = document.querySelector("input[name=browser]:checked")?.value;
       runStep("Exportando cookies de " + (BROWSER_NAMES[browser] ?? browser) + "…", "Cookies de Instagram y X actualizadas.",
-        () => post("/api/setup/cookies/browser", { browser }));
+        () => post("/api/setup/cookies/browser", { browser }),
+        "Usa yt-dlp en tu equipo: cierra ese navegador y reintenta, o prueba otro.");
     });
     $("btn-repo").addEventListener("click", () =>
       runStep("Descargando cookies del repo privado…", "Cookies descargadas del repo.", () => post("/api/setup/cookies/repo")));
@@ -385,6 +402,7 @@
       const s = await getStatus();
       if (s.phase !== "setup") return (location.href = "/");
       renderCookies(s.settings);
+      showMethods(!(s.settings.instagramCookies && s.settings.twitterCookies));
       renderBrowsers(s.settings.browsers);
       renderDrive(s.settings);
       $("groups").textContent = s.settings.monitoredGroups.join(", ") || "ninguno (MONITORED_GROUPS)";
