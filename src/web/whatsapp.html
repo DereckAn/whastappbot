@@ -156,12 +156,12 @@
             <span class="px-space-sm py-0.5 rounded bg-error-container/40 text-error font-mono text-code-sm uppercase mb-space-xs">Sesión cerrada</span>
             <h3 class="text-headline-md mb-space-xs">Se desvinculó desde el teléfono</h3>
             <p class="text-body-sm text-on-surface-variant mb-space-md">El bot ya no reintenta con esta sesión. Para vincularlo de nuevo:</p>
-            <ol class="w-full text-left bg-surface-container p-space-md rounded-lg flex flex-col gap-space-xs text-body-sm list-decimal list-inside">
-              <li>Detén el bot (Ctrl+C en la terminal).</li>
-              <li>Borra la carpeta <code class="font-mono text-code-sm text-on-surface break-all" id="auth-dir-out"></code></li>
-              <li>Vuelve a ejecutar <code class="font-mono text-code-sm text-on-surface">bun dev ui</code> y escanea el QR nuevo.</li>
-            </ol>
+            <p class="text-body-sm text-on-surface-variant">Usa <strong class="text-on-surface font-normal">Borrar sesión</strong> abajo para generar un QR nuevo.</p>
           </div>
+
+          <button type="button" id="reset" class="hidden absolute bottom-space-md right-space-md z-10 px-space-sm py-space-xs rounded bg-error-container/30 text-error font-mono text-code-sm flex items-center gap-1 hover:bg-error-container/50">
+            <span class="material-symbols-outlined text-[16px]">delete_forever</span> Borrar sesión
+          </button>
 
           <!-- Bot sin respuesta -->
           <div class="view hidden flex-col items-center w-full max-w-sm text-center relative z-10 py-space-xl" data-view="offline">
@@ -273,6 +273,7 @@
       $("go").className = "px-space-lg py-space-sm rounded flex items-center gap-space-xs " + (connected
         ? "bg-primary text-on-primary text-headline-sm hover:opacity-90"
         : "bg-surface-container text-on-surface-variant hover:text-on-surface text-body-sm");
+      $("reset").classList.toggle("hidden", view === "offline");
       $("go-text").textContent = connected ? "Ir al dashboard" : "Omitir por ahora";
     }
 
@@ -301,7 +302,6 @@
       $("me-number").textContent = s.me ? "+" + s.me : "Número desconocido";
       $("me-name").textContent = s.meName ?? "";
       $("auth-dir-open").textContent = s.settings.whatsappAuthDir;
-      $("auth-dir-out").textContent = s.settings.whatsappAuthDir;
       const entries = s.connLog.filter((e) => e.at > clearedAt).reverse();
       const atBottom = $("log").scrollTop + $("log").clientHeight >= $("log").scrollHeight - 4;
       $("log").replaceChildren(...(entries.length ? entries.map(line) : [Object.assign(document.createElement("div"), { className: "text-outline", textContent: "Sin eventos todavía." })]));
@@ -310,6 +310,16 @@
 
     $("clear").addEventListener("click", () => { clearedAt = new Date().toISOString(); if (state) render(state); });
     $("host").textContent = location.host;
+
+    $("reset").addEventListener("click", async () => {
+      if (!confirm("¿Borrar la sesión de WhatsApp? El bot se desvincula del teléfono y tendrás que escanear un QR nuevo.")) return;
+      $("reset").disabled = true;
+      const res = await fetch("/api/whatsapp/reset", { method: "POST" }).catch(() => null);
+      const body = await res?.json().catch(() => ({}));
+      if (!res?.ok) alert(body?.error ?? "No se pudo borrar la sesión.");
+      $("reset").disabled = false;
+      poll();
+    });
 
     async function poll() {
       try {

@@ -7,6 +7,7 @@ import { parseChatExport } from "../whatsapp/chat-export.js";
 import { WAIT_SECONDS, backfillJob, controlBackfill, startBackfill } from "./backfill.js";
 import { BROWSERS, IG_COOKIE, X_COOKIE, exportBrowserCookies, fromRepo, saveUploadedCookies } from "../scripts/setup-cookies.js";
 import { botState, finishSetup } from "./state.js";
+import { resetWhatsApp } from "../whatsapp/client.js";
 // @ts-ignore: generador QR que ya trae qrcode-terminal (sin tipos)
 import QRCode from "qrcode-terminal/vendor/QRCode";
 import page from "./index.html";
@@ -203,6 +204,7 @@ export function startWebServer(): string {
       },
       "/backfill": backfillPage,
       "/whatsapp": whatsappPage,
+      "/api/whatsapp/reset": { POST: (req) => action(req, "running", resetWhatsApp) },
       "/api/backfill": () => Response.json({ job: backfillJob, wait: WAIT_SECONDS, gdriveEnabled: config.gdriveEnabled }),
       "/api/backfill/analyze": {
         POST: async (req) => {

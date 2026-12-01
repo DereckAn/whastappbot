@@ -1,18 +1,22 @@
 import makeWASocket, {
     useMultiFileAuthState,
     DisconnectReason,
-    fetchLatestBaileysVersion,
+    fetchLatestWaWebVersion,
     type WASocket,
 } from "@whiskeysockets/baileys";
 import { Boom } from "@hapi/boom";
 import qrcode from "qrcode-terminal";
+import { rm } from "fs/promises";
 import { config } from "../config.js";
 import { setupMessageHandler } from "./handler.js";
 import { botState, logConnection } from "../web/state.js";
 
+let current: WASocket | null = null; // socket activo; los viejos no reconectan
+
 export async function startWhatsApp(): Promise<WASocket> {
     const { state, saveCreds } = await useMultiFileAuthState(config.whatsappAuthDir);
-    const { version } = await fetchLatestBaileysVersion();
+    // La versión fija de Baileys caduca (WhatsApp responde 405); usar la de web.whatsapp.com
+    const { version } = await fetchLatestWaWebVersion();
 
     const sock = makeWASocket({
         auth: state,
@@ -21,6 +25,7 @@ export async function startWhatsApp(): Promise<WASocket> {
         shouldSyncHistoryMessage: () => false,
     });
 
+    current = sock;
     sock.ev.on("creds.update", saveCreds);
     // Adjuntar aquí para que cada socket (incluidas las reconexiones) tenga handler
     setupMessageHandler(sock);
@@ -46,7 +51,7 @@ export async function startWhatsApp(): Promise<WASocket> {
             qrcode.generate(qr, { small: true });
         }
 
-        if (connection === "close") {
+        if (connection === "close" && sock === current) {
             const statusCode = (lastDisconnect?.error as Boom)?.output?.statusCode;
             const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
 
@@ -72,3 +77,14 @@ export async function startWhatsApp(): Promise<WASocket> {
     return sock;
 }
 
+// Desvincula el dispositivo, borra la sesión y arranca de nuevo para mostrar un QR nuevo
+export async function resetWhatsApp(): Promise<void> {
+    const old = current;
+    current = null; // su evento "close" ya no reconecta
+    await old?.logout().catch(() => old.end(undefined)); // sin conexión: solo cerrar
+    await rm(config.whatsappAuthDir, { recursive: true, force: true });
+    botState.connection = "connecting";
+    botState.me = botState.meName = botState.qr = null;
+    logConnection("WARN", "Sesión borrada desde la web, generando QR nuevo…");
+    await startWhatsApp();
+}
