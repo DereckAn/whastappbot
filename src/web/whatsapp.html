@@ -62,13 +62,14 @@
   </header>
 
   <main class="flex-1 w-full px-margin py-space-md flex flex-col gap-space-lg">
-    <div class="flex flex-col gap-space-xs">
-      <div class="flex flex-wrap items-center gap-space-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+      <div class="flex flex-col gap-space-xs">
         <h1 class="text-headline-sm">Vincular WhatsApp</h1>
+        <p class="text-body-sm text-on-surface-variant">Se vincula como WhatsApp Web. Solo lee los grupos monitoreados; no envía mensajes.</p>
       </div>
-      <p class="text-body-sm text-on-surface-variant">
-        El bot se conecta como un dispositivo vinculado más de tu cuenta, igual que WhatsApp Web. Solo lee los grupos monitoreados; no envía mensajes.
-      </p>
+      <a href="/" id="go" class="px-space-lg py-space-sm rounded text-headline-sm flex items-center gap-space-xs shrink-0">
+        <span id="go-text"></span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
@@ -125,12 +126,9 @@
             </div>
             <h3 class="text-headline-md mb-1" id="me-number"></h3>
             <p class="text-body-sm text-on-surface-variant mb-1" id="me-name"></p>
-            <p class="text-body-sm text-on-surface-variant mb-space-lg">
+            <p class="text-body-sm text-on-surface-variant">
               La sesión se guarda en <code class="font-mono text-code-sm text-on-surface break-all" id="auth-dir-open"></code>; al reiniciar el bot se reconecta sin QR.
             </p>
-            <a href="/" class="w-full py-space-sm px-space-md rounded bg-primary text-on-primary text-headline-sm flex items-center justify-center gap-space-xs hover:opacity-90">
-              <span>Continuar al dashboard</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-            </a>
           </div>
 
           <!-- Reconectando -->
@@ -150,13 +148,11 @@
             </div>
             <span class="px-space-sm py-0.5 rounded bg-error-container/40 text-error font-mono text-code-sm uppercase mb-space-xs">Sesión cerrada</span>
             <h3 class="text-headline-md mb-space-xs">Se desvinculó desde el teléfono</h3>
-            <p class="text-body-sm text-on-surface-variant mb-space-md">El bot ya no reintenta con esta sesión. Para vincularlo de nuevo:</p>
-            <p class="text-body-sm text-on-surface-variant">Usa <strong class="text-on-surface font-normal">Borrar sesión</strong> abajo para generar un QR nuevo.</p>
+            <p class="text-body-sm text-on-surface-variant mb-space-md">El bot ya no reintenta con esta sesión. Borra la sesión para generar un QR nuevo.</p>
+            <button type="button" data-reset class="disabled:opacity-40 px-space-lg py-space-sm rounded bg-error-container/40 text-error text-body-sm font-semibold flex items-center gap-space-xs hover:bg-error-container/60">
+              <span class="material-symbols-outlined text-[18px]">delete_forever</span>Borrar sesión
+            </button>
           </div>
-
-          <button type="button" id="reset" class="hidden absolute bottom-space-md right-space-md z-10 px-space-sm py-space-xs rounded bg-error-container/30 text-error font-mono text-code-sm flex items-center gap-1 hover:bg-error-container/50">
-            <span class="material-symbols-outlined text-[16px]">delete_forever</span> Borrar sesión
-          </button>
 
           <!-- Bot sin respuesta -->
           <div class="view hidden flex-col items-center w-full max-w-sm text-center relative z-10 py-space-xl" data-view="offline">
@@ -174,36 +170,28 @@
             <h2 class="text-headline-sm">Cómo escanear</h2>
             <span class="font-mono text-code-sm text-outline">WhatsApp multidispositivo</span>
           </div>
-          <div class="flex items-start gap-space-md">
-            <div class="w-6 h-6 rounded bg-surface-container-high text-primary font-mono text-code-sm flex items-center justify-center shrink-0 mt-0.5">01</div>
-            <div class="flex flex-col">
-              <span class="text-body-sm font-medium">Abre WhatsApp en tu teléfono</span>
-              <span class="text-body-sm text-on-surface-variant">Con conexión a WiFi o datos.</span>
-            </div>
+          <div class="flex items-center gap-space-md">
+            <div class="w-6 h-6 rounded bg-surface-container-high text-primary font-mono text-code-sm flex items-center justify-center shrink-0">01</div>
+            <span class="text-body-sm">Abre WhatsApp → <strong class="font-medium">Dispositivos vinculados</strong></span>
           </div>
-          <div class="flex items-start gap-space-md">
-            <div class="w-6 h-6 rounded bg-surface-container-high text-primary font-mono text-code-sm flex items-center justify-center shrink-0 mt-0.5">02</div>
-            <div class="flex flex-col">
-              <span class="text-body-sm font-medium">Ve a Dispositivos vinculados</span>
-              <span class="text-body-sm text-on-surface-variant"><strong class="text-on-surface font-normal">Configuración</strong> (iPhone) o <strong class="text-on-surface font-normal">menú ⋮</strong> (Android) → <strong class="text-on-surface font-normal">Dispositivos vinculados</strong>.</span>
-            </div>
+          <div class="flex items-center gap-space-md">
+            <div class="w-6 h-6 rounded bg-surface-container-high text-primary font-mono text-code-sm flex items-center justify-center shrink-0">02</div>
+            <span class="text-body-sm">Toca <strong class="font-medium">Vincular un dispositivo</strong></span>
           </div>
-          <div class="flex items-start gap-space-md">
-            <div class="w-6 h-6 rounded bg-surface-container-high text-primary font-mono text-code-sm flex items-center justify-center shrink-0 mt-0.5">03</div>
-            <div class="flex flex-col">
-              <span class="text-body-sm font-medium">Escanea el código</span>
-              <span class="text-body-sm text-on-surface-variant">Toca <strong class="text-on-surface font-normal">Vincular un dispositivo</strong> y apunta la cámara al QR de esta página.</span>
-            </div>
+          <div class="flex items-center gap-space-md">
+            <div class="w-6 h-6 rounded bg-surface-container-high text-primary font-mono text-code-sm flex items-center justify-center shrink-0">03</div>
+            <span class="text-body-sm">Apunta la cámara al QR de esta página</span>
           </div>
-        </div>
-
-        <div class="p-space-sm bg-surface-container-low rounded-lg flex items-center gap-space-sm">
-          <span class="material-symbols-outlined text-secondary text-[20px] shrink-0">info</span>
-          <p class="text-body-sm text-on-surface-variant">No compartas capturas de este código: quien lo escanee vincula su WhatsApp a este bot.</p>
-        </div>
-        <div class="p-space-sm bg-surface-container-low rounded-lg flex items-center gap-space-sm">
-          <span class="material-symbols-outlined text-tertiary text-[20px] shrink-0">warning</span>
-          <p class="text-body-sm text-on-surface-variant">Usa una cuenta con historial normal y solo en grupos privados: WhatsApp puede bloquear números nuevos que usan bots.</p>
+          <details class="group text-body-sm text-on-surface-variant">
+            <summary class="cursor-pointer list-none flex items-center gap-1 font-mono text-code-sm text-outline hover:text-on-surface">
+              <span class="material-symbols-outlined text-[16px] transition-transform group-open:rotate-90">chevron_right</span>Más info
+            </summary>
+            <div class="flex flex-col gap-space-sm pt-space-sm">
+              <p class="flex items-start gap-space-sm"><span class="material-symbols-outlined text-secondary text-[18px] shrink-0">info</span>En iPhone está en Configuración; en Android en el menú ⋮.</p>
+              <p class="flex items-start gap-space-sm"><span class="material-symbols-outlined text-secondary text-[18px] shrink-0">visibility_off</span>No compartas capturas del código: quien lo escanee vincula su WhatsApp a este bot.</p>
+              <p class="flex items-start gap-space-sm"><span class="material-symbols-outlined text-tertiary text-[18px] shrink-0">warning</span>Usa una cuenta con historial normal y solo en grupos privados: WhatsApp puede bloquear números nuevos que usan bots.</p>
+            </div>
+          </details>
         </div>
       </div>
     </div>
@@ -217,18 +205,18 @@
             <span class="w-2.5 h-2.5 rounded-full bg-tertiary-container inline-block"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
           </div>
-          <span class="text-on-surface font-semibold tracking-wide">Registro de conexión</span>
+          <button type="button" id="toggle-log" aria-expanded="false" class="text-on-surface font-semibold tracking-wide flex items-center gap-1 hover:text-primary">
+            <span class="material-symbols-outlined text-[16px] transition-transform" id="toggle-icon">chevron_right</span>Registro de conexión
+          </button>
         </div>
-        <button type="button" id="clear" class="hover:text-on-surface flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">delete</span> Limpiar</button>
+        <div class="flex items-center gap-space-md">
+          <button type="button" id="clear" class="hidden hover:text-on-surface items-center gap-1"><span class="material-symbols-outlined text-[14px]">clear_all</span> Limpiar</button>
+          <button type="button" data-reset class="disabled:opacity-40 text-error/80 hover:text-error flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">delete_forever</span> Borrar sesión</button>
+        </div>
       </div>
-      <div id="log" class="p-space-md font-mono text-code-sm flex flex-col gap-1 max-h-40 overflow-y-auto"></div>
+      <div id="log" class="hidden p-space-md font-mono text-code-sm flex-col gap-1 max-h-40 overflow-y-auto"></div>
     </div>
 
-    <div class="flex justify-end pb-space-lg">
-      <a href="/" id="go" class="px-space-lg py-space-sm rounded text-headline-sm flex items-center gap-space-xs">
-        <span id="go-text"></span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-      </a>
-    </div>
   </main>
 
   <footer class="bg-surface-container-lowest">
@@ -268,7 +256,7 @@
       $("go").className = "px-space-lg py-space-sm rounded flex items-center gap-space-xs " + (connected
         ? "bg-primary text-on-primary text-headline-sm hover:opacity-90"
         : "bg-surface-container text-on-surface-variant hover:text-on-surface text-body-sm");
-      $("reset").classList.toggle("hidden", view === "offline");
+      document.querySelectorAll("[data-reset]").forEach((b) => (b.disabled = view === "offline"));
       $("go-text").textContent = connected ? "Ir al dashboard" : "Omitir por ahora";
     }
 
@@ -305,15 +293,23 @@
 
     $("clear").addEventListener("click", () => { clearedAt = new Date().toISOString(); if (state) render(state); });
 
-    $("reset").addEventListener("click", async () => {
+    $("toggle-log").addEventListener("click", () => {
+      const open = $("log").classList.contains("hidden");
+      ["log", "clear"].forEach((id) => { $(id).classList.toggle("hidden", !open); $(id).classList.toggle("flex", open); });
+      $("toggle-icon").classList.toggle("rotate-90", open);
+      $("toggle-log").setAttribute("aria-expanded", String(open));
+    });
+
+    async function resetSession(btn) {
       if (!confirm("¿Borrar la sesión de WhatsApp? El bot se desvincula del teléfono y tendrás que escanear un QR nuevo.")) return;
-      $("reset").disabled = true;
+      btn.disabled = true;
       const res = await fetch("/api/whatsapp/reset", { method: "POST" }).catch(() => null);
       const body = await res?.json().catch(() => ({}));
       if (!res?.ok) alert(body?.error ?? "No se pudo borrar la sesión.");
-      $("reset").disabled = false;
+      btn.disabled = false;
       poll();
-    });
+    }
+    document.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => resetSession(b)));
 
     async function poll() {
       try {
