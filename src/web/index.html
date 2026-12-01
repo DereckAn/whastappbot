@@ -44,6 +44,8 @@
     @keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
     .indeterminate { animation: indeterminate 1.4s ease-in-out infinite; }
     dialog::backdrop { background: rgb(0 0 0 / .6); }
+    /* Móvil: filtros de tipo en una fila deslizable sin cortar el texto */
+    @media (max-width: 767px) { #types > * { flex-shrink: 0; white-space: nowrap; } }
   </style>
 </head>
 <body class="bg-surface font-sans text-body-md text-on-surface antialiased min-h-screen md:h-screen md:overflow-hidden flex flex-col">
@@ -59,29 +61,21 @@
         <span class="text-outline-variant font-mono text-code-sm">/</span>
         <span aria-current="step" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-high"><span class="font-mono text-code-sm">03</span>Dashboard</span>
       </nav>
-      <button type="button" data-open-settings class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" title="Ajustes">
-        <span class="material-symbols-outlined text-[18px]">tune</span>
-      </button>
     </div>
   </header>
 
   <!-- Barra de estado -->
   <div class="shrink-0 bg-surface-container-lowest px-space-lg py-space-xs flex flex-wrap items-center justify-between gap-space-md">
     <div class="flex flex-wrap items-center gap-space-sm font-mono text-code-sm">
-      <div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low">
+      <a href="/whatsapp" title="Vincular WhatsApp" class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low hover:bg-surface-container-high transition-colors">
         <span class="w-2 h-2 rounded-full" id="wa-dot"></span>
         <span id="wa-text"></span>
         <span class="text-outline" id="wa-number"></span>
-      </div>
+      </a>
       <div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low">
         <span class="w-1.5 h-1.5 rounded-full" id="drive-dot"></span>
         <span class="font-sans text-body-sm text-on-surface-variant">Drive:</span>
         <span class="font-medium" id="drive-text"></span>
-      </div>
-      <div class="hidden sm:flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low">
-        <span class="material-symbols-outlined text-outline text-[14px]">schedule</span>
-        <span class="text-on-surface-variant">Activo:</span>
-        <span id="uptime"></span>
       </div>
       <div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low" id="disk-pill">
         <span class="material-symbols-outlined text-outline text-[14px]">hard_drive</span>
@@ -100,7 +94,7 @@
         <span class="material-symbols-outlined text-[15px] text-tertiary">upload_file</span><span>Backfill (.txt)</span>
       </a>
       <button type="button" data-open-settings class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant text-body-sm transition-colors">
-        <span class="material-symbols-outlined text-[15px]">visibility</span><span>Ajustes (solo lectura)</span>
+        <span class="material-symbols-outlined text-[15px]">tune</span><span>Ajustes</span>
       </button>
     </div>
   </div>
@@ -119,10 +113,10 @@
         </div>
         <div class="flex flex-col gap-space-xs">
           <span class="font-mono text-code-sm text-outline uppercase tracking-wider px-space-xs mb-space-xs">Tipo de archivo</span>
-          <div class="flex flex-col gap-space-xs" id="types"></div>
+          <div class="flex md:flex-col gap-space-xs overflow-x-auto md:overflow-visible" id="types"></div>
         </div>
       </div>
-      <div class="p-space-sm rounded bg-surface-container-low flex flex-col gap-space-xs">
+      <div class="hidden md:flex p-space-sm rounded bg-surface-container-low flex-col gap-space-xs">
         <div class="flex justify-between items-center text-outline font-mono text-code-sm">
           <span>En disco</span><span class="text-on-surface" id="bytes-total"></span>
         </div>
@@ -141,7 +135,6 @@
       <div id="qr-panel" class="hidden mb-space-md p-space-md rounded-xl bg-surface-container-low flex-col sm:flex-row items-center gap-space-lg shrink-0">
         <img id="qr-img" alt="Código QR de WhatsApp" class="w-56 h-56 rounded-lg bg-white" />
         <div class="flex flex-col gap-space-xs">
-          <span class="font-mono text-code-sm text-tertiary uppercase tracking-wider">Paso 02 · Vincular WhatsApp</span>
           <h2 class="text-headline-sm">Escanea el código con tu teléfono</h2>
           <p class="text-body-sm text-on-surface-variant">WhatsApp → Dispositivos vinculados → Vincular dispositivo. El código se renueva solo.</p>
           <a href="/whatsapp" class="self-start text-body-sm text-primary hover:underline">Abrir pantalla de vinculación →</a>
@@ -201,17 +194,17 @@
         <button type="button" id="clear-log" class="p-1 rounded bg-surface-container hover:bg-surface-container-high text-outline hover:text-on-surface" title="Limpiar registros (solo en esta vista)">
           <span class="material-symbols-outlined text-[15px]">clear_all</span>
         </button>
-        <button type="button" id="toggle-log" class="p-1 rounded bg-surface-container hover:bg-surface-container-high text-outline hover:text-on-surface" title="Colapsar panel">
-          <span class="material-symbols-outlined text-[15px]" id="toggle-icon">keyboard_arrow_down</span>
+        <button type="button" id="toggle-log" class="p-1 rounded bg-surface-container hover:bg-surface-container-high text-outline hover:text-on-surface" title="Mostrar u ocultar actividad">
+          <span class="material-symbols-outlined text-[15px]" id="toggle-icon">keyboard_arrow_up</span>
         </button>
       </div>
     </div>
-    <div id="log" class="p-space-md flex flex-col gap-space-xs font-mono text-code-sm max-h-56 overflow-y-auto"></div>
+    <div id="log" class="hidden p-space-md flex flex-col gap-space-xs font-mono text-code-sm max-h-56 overflow-y-auto"></div>
   </section>
 
   <footer class="shrink-0 bg-surface-container-lowest">
     <div class="px-margin h-8 flex items-center justify-between font-mono text-code-sm text-outline">
-      <div class="flex items-center gap-space-md"><span id="footer-status"></span><span id="footer-port"></span></div>
+      <div class="flex items-center gap-space-md"><span id="footer-status"></span><span id="uptime"></span></div>
       <span>WHATSAPP MEDIA BOT</span>
     </div>
   </footer>
@@ -316,7 +309,7 @@
       $("drive-dot").className = "w-1.5 h-1.5 rounded-full " + (st.gdriveEnabled ? "bg-secondary" : "bg-outline");
       $("drive-text").className = "font-medium " + (st.gdriveEnabled ? "text-secondary" : "text-outline");
       $("drive-text").textContent = st.gdriveEnabled ? "Activo" : "Apagado";
-      $("uptime").textContent = uptime(s.startedAt);
+      $("uptime").textContent = "ACTIVO: " + uptime(s.startedAt);
       $("disk-pill").hidden = s.diskFree == null;
       $("disk").textContent = bytes(s.diskFree) + " libres";
       for (const [id, label, ok] of [["cookie-ig", "IG", st.instagramCookies], ["cookie-x", "X", st.twitterCookies]]) {
@@ -387,7 +380,7 @@
         const on = view.type === key;
         const tone = on ? "text-primary" : color || "text-on-surface-variant";
         return button(
-          "flex items-center justify-between px-space-sm py-space-xs rounded text-body-sm transition-colors " + tone + (on ? " bg-surface-container" : " hover:bg-surface-container-low"),
+          "flex items-center justify-between gap-space-sm px-space-sm py-space-xs rounded text-body-sm transition-colors " + tone + (on ? " bg-surface-container" : " hover:bg-surface-container-low"),
           () => { view.type = key; reloadGallery(); },
           h("span", "flex items-center gap-space-xs", ic ? icon(ic, "text-[15px] " + (on || color ? "" : "text-outline")) : h("span", "w-1.5 h-1.5 rounded-full bg-primary"), label),
           h("span", "font-mono text-code-sm " + (on || color ? "" : "text-outline"), num(key === "all" ? st.total : st[key])));
@@ -524,7 +517,6 @@
     }
 
     // ---------- Controles
-    $("footer-port").textContent = "PUERTO: " + (location.port || "80");
     document.querySelectorAll("[data-open-settings]").forEach((b) => b.addEventListener("click", () => $("settings").showModal()));
     document.querySelectorAll(".density").forEach((b) => b.addEventListener("click", () => {
       view.density = b.dataset.density;
@@ -540,10 +532,16 @@
     });
     $("more").addEventListener("click", loadPage);
     $("clear-log").addEventListener("click", () => { clearedAt = new Date().toISOString(); refresh(); });
+    function showLog(open) {
+      $("log").classList.toggle("hidden", !open);
+      $("toggle-icon").textContent = open ? "keyboard_arrow_down" : "keyboard_arrow_up";
+    }
     $("toggle-log").addEventListener("click", () => {
-      const hidden = $("log").classList.toggle("hidden");
-      $("toggle-icon").textContent = hidden ? "keyboard_arrow_up" : "keyboard_arrow_down";
+      const open = $("log").classList.contains("hidden");
+      showLog(open);
+      try { localStorage.setItem("logOpen", open ? "1" : ""); } catch {}
     });
+    try { showLog(localStorage.getItem("logOpen") === "1"); } catch {}
     applyDensity();
 
     async function refresh() {
