@@ -45,10 +45,7 @@
   <header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md">
     <div class="h-14 px-margin flex items-center justify-between gap-space-lg">
       <div class="flex items-center gap-space-md min-w-0">
-        <div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low">
-          <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
-          <span class="font-mono text-code-sm" id="host"></span>
-        </div>
+        <span class="font-mono text-code-sm text-outline tracking-wide whitespace-nowrap">MEDIA BOT</span>
         <div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-high">
           <span class="w-1.5 h-1.5 rounded-full" id="pill-dot"></span>
           <span class="font-mono text-code-sm" id="pill-text"></span>
@@ -67,8 +64,6 @@
   <main class="flex-1 w-full px-margin py-space-md flex flex-col gap-space-lg">
     <div class="flex flex-col gap-space-xs">
       <div class="flex flex-wrap items-center gap-space-sm">
-        <span class="px-space-sm py-0.5 rounded bg-surface-container-high text-primary font-mono text-code-sm uppercase tracking-wider">Fase 02 / 03</span>
-        <span class="text-outline font-mono text-code-sm">::</span>
         <h1 class="text-headline-sm">Vincular WhatsApp</h1>
       </div>
       <p class="text-body-sm text-on-surface-variant">
@@ -309,7 +304,6 @@
     }
 
     $("clear").addEventListener("click", () => { clearedAt = new Date().toISOString(); if (state) render(state); });
-    $("host").textContent = location.host;
 
     $("reset").addEventListener("click", async () => {
       if (!confirm("¿Borrar la sesión de WhatsApp? El bot se desvincula del teléfono y tendrás que escanear un QR nuevo.")) return;

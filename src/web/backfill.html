@@ -47,10 +47,7 @@
   <header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md">
     <div class="h-14 px-margin flex items-center justify-between gap-space-lg">
       <div class="flex items-center gap-space-md min-w-0">
-        <div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low">
-          <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
-          <span class="font-mono text-code-sm" id="host"></span>
-        </div>
+        <span class="font-mono text-code-sm text-outline tracking-wide whitespace-nowrap">MEDIA BOT</span>
         <div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-high">
           <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
           <span class="font-mono text-code-sm text-tertiary">Backfill</span>
@@ -620,7 +617,6 @@
       }
     }
 
-    $("host").textContent = location.host;
     // Cada segundo mientras corre (cuenta regresiva), cada 5 s si no
     (async function loop() {
       await poll();
