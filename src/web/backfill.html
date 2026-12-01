@@ -62,12 +62,9 @@
   <main class="flex-1 flex flex-col">
     <!-- Contexto -->
     <div class="bg-surface-container-lowest px-margin py-space-sm">
-      <div class="flex items-center gap-space-xs font-mono text-code-sm text-outline">
-        <a href="/" class="hover:text-on-surface">Dashboard</a><span>/</span><span class="text-primary font-medium">Backfill de historial</span>
-      </div>
-      <h1 class="text-headline-md tracking-tight mt-space-xs">Backfill de historial de chat (.txt)</h1>
+      <h1 class="text-headline-md tracking-tight">Backfill de historial de chat (.txt)</h1>
       <p class="mt-space-xs text-body-sm text-on-surface-variant max-w-4xl">
-        Sube un chat exportado de WhatsApp (Exportar chat → Sin multimedia) para descargar los links de Instagram y X que se enviaron antes de que el bot estuviera escuchando. Entre descargas hay una pausa aleatoria para no quemar las cookies.
+        Descarga los links de un chat exportado (Exportar chat → Sin multimedia) que llegaron antes del bot.
       </p>
     </div>
 
@@ -79,7 +76,6 @@
             <span class="font-mono text-code-sm px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-medium">01</span>
             <span class="text-headline-sm">Exportación de WhatsApp (.txt)</span>
           </div>
-          <span class="font-mono text-code-sm text-outline">iOS y Android</span>
         </div>
 
         <div id="file-box" class="hidden bg-surface-container-low rounded p-space-sm flex-col gap-space-sm">
@@ -103,30 +99,15 @@
             <span class="text-on-surface-variant uppercase tracking-wider">Links encontrados</span>
             <span class="text-primary font-medium" id="a-total"></span>
           </div>
-          <div class="grid grid-cols-3 gap-space-xs">
-            <div class="bg-surface-container-low p-space-sm rounded flex flex-col">
-              <span class="font-mono text-code-sm text-outline">Instagram</span>
-              <span class="text-headline-sm mt-0.5" id="a-ig"></span>
-              <span class="font-mono text-code-sm text-secondary mt-1">Posts y reels</span>
-            </div>
-            <div class="bg-surface-container-low p-space-sm rounded flex flex-col">
-              <span class="font-mono text-code-sm text-outline">X / Twitter</span>
-              <span class="text-headline-sm mt-0.5" id="a-x"></span>
-              <span class="font-mono text-code-sm text-secondary mt-1">Tweets</span>
-            </div>
-            <div class="bg-surface-container-low p-space-sm rounded flex flex-col">
-              <span class="font-mono text-code-sm text-outline">Ya descargados</span>
-              <span class="text-headline-sm text-outline mt-0.5" id="a-existing"></span>
-              <span class="font-mono text-code-sm text-outline mt-1">Se omiten</span>
-            </div>
+          <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-mono text-code-sm text-on-surface-variant">
+            <span>Instagram <span class="text-on-surface" id="a-ig"></span></span>
+            <span>X <span class="text-on-surface" id="a-x"></span></span>
+            <span class="text-primary" id="a-pending"></span>
+            <span class="text-outline" id="a-existing"></span>
           </div>
-          <div class="w-full bg-surface-container-high h-2 rounded overflow-hidden flex mt-space-xs">
+          <div class="w-full bg-surface-container-high h-2 rounded overflow-hidden flex">
             <div class="bg-primary h-full" id="bar-pending"></div>
             <div class="bg-surface-variant h-full" id="bar-existing"></div>
-          </div>
-          <div class="flex items-center justify-between font-mono text-code-sm text-outline px-1">
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary inline-block"></span><span id="a-pending"></span></span>
-            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-surface-variant inline-block"></span><span id="a-existing2"></span></span>
           </div>
         </div>
 
@@ -164,14 +145,9 @@
             </div>
           </div>
 
-          <div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-space-xs">
-            <div class="flex items-center justify-between gap-space-sm">
-              <span class="font-mono text-code-sm font-medium">Pausa aleatoria entre descargas</span>
-              <span class="font-mono text-code-sm text-tertiary" id="wait-range"></span>
-            </div>
-            <p class="text-body-sm text-outline">
-              Después de cada descarga el bot espera un tiempo al azar antes de la siguiente, para que Instagram y X no bloqueen tus cookies. Los links ya descargados se omiten sin esperar.
-            </p>
+          <div class="bg-surface-container-low p-space-sm rounded flex items-center justify-between gap-space-sm" title="Espera al azar entre descargas para que Instagram y X no bloqueen tus cookies. Los links ya descargados se omiten sin esperar.">
+            <span class="font-mono text-code-sm font-medium">Pausa aleatoria entre descargas</span>
+            <span class="font-mono text-code-sm text-tertiary" id="wait-range"></span>
           </div>
 
           <div class="flex items-center gap-space-xs text-body-sm text-on-surface-variant">
@@ -183,7 +159,7 @@
         <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm">
           <div class="flex items-center gap-space-xs text-outline font-mono text-code-sm">
             <span class="material-symbols-outlined text-[16px] text-primary">security</span>
-            <span>Cada link queda guardado al terminar: detener no pierde lo descargado.</span>
+            <span>Detener no pierde lo descargado.</span>
           </div>
           <button type="button" id="start" disabled class="flex items-center gap-space-xs px-space-lg py-2 rounded bg-primary text-on-primary text-body-sm font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
             <span class="material-symbols-outlined text-[18px]">play_arrow</span><span id="start-text">Iniciar backfill</span>
@@ -223,6 +199,15 @@
             </svg>
             <span class="absolute font-mono text-code-sm font-semibold" id="cd-num"></span>
           </div>
+        </div>
+
+        <div id="controls" class="hidden items-center gap-space-sm">
+          <button type="button" id="pause" class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-body-sm">
+            <span class="material-symbols-outlined text-[16px] text-tertiary" id="pause-icon">pause</span><span id="pause-text">Pausar</span>
+          </button>
+          <button type="button" id="stop" class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-error text-body-sm">
+            <span class="material-symbols-outlined text-[16px]">stop</span><span>Detener</span>
+          </button>
         </div>
 
         <div class="flex items-center gap-space-lg">
@@ -270,17 +255,6 @@
             </thead>
             <tbody id="rows" class="divide-y divide-surface-container-high font-mono text-code-sm"></tbody>
           </table>
-        </div>
-        <div id="controls" class="hidden px-space-md py-space-sm bg-surface-container-low flex-wrap items-center justify-between gap-space-sm">
-          <div class="flex items-center gap-space-md">
-            <button type="button" id="pause" class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-body-sm">
-              <span class="material-symbols-outlined text-[16px] text-tertiary" id="pause-icon">pause</span><span id="pause-text">Pausar</span>
-            </button>
-            <button type="button" id="stop" class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-error text-body-sm">
-              <span class="material-symbols-outlined text-[16px]">stop</span><span>Detener</span>
-            </button>
-          </div>
-          <span class="font-mono text-code-sm text-outline">Las descargas también aparecen en la actividad del dashboard.</span>
         </div>
       </div>
     </div>
@@ -377,12 +351,11 @@
       $("a-total").textContent = num(p.links.length) + " links";
       $("a-ig").textContent = num(ig);
       $("a-x").textContent = num(p.links.length - ig);
-      $("a-existing").textContent = num(existing);
+      $("a-existing").textContent = num(existing) + " ya descargados (se omiten)";
       const pct = (n) => (p.links.length ? (n / p.links.length) * 100 : 0) + "%";
       $("bar-pending").style.width = pct(pending);
       $("bar-existing").style.width = pct(existing);
       $("a-pending").textContent = num(pending) + " nuevos";
-      $("a-existing2").textContent = num(existing) + " ya descargados";
       $("drop-icon").textContent = "swap_horiz";
       $("drop-text").replaceChildren("Arrastra otro .txt o ", h("span", "text-primary underline", "explora"));
       $("count").max = Math.max(pending, 1);
