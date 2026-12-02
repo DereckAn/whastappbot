@@ -1,4 +1,4 @@
-import { type WASocket } from "@whiskeysockets/baileys";
+import { normalizeMessageContent, type WAMessage, type WASocket } from "@whiskeysockets/baileys";
 import { config } from "../config.js";
 import { processUrl } from "../downloader/index.js";
 import { isUrlDownloaded, saveDownload } from "../storage/db.js";
@@ -86,16 +86,29 @@ async function downloadAndSave(url: string, groupName: string): Promise<UrlResul
   return { result: "downloaded", files: filePaths };
 }
 
+// Texto del mensaje, también dentro de envoltorios (mensajes temporales, editados, una vez) y pies de foto/video
+export function messageText(message: WAMessage["message"]): string {
+  const content = normalizeMessageContent(message);
+  return (
+    content?.conversation ??
+    content?.extendedTextMessage?.text ??
+    content?.imageMessage?.caption ??
+    content?.videoMessage?.caption ??
+    ""
+  );
+}
+
 export function setupMessageHandler(sock: WASocket): void {
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
     console.log(`[DEBUG] messages.upsert type="${type}" count=${messages.length}`);
-    if (type !== "notify") return;
+    // "append" = mensajes que llegaron con el bot apagado o reconectando: se procesan si son de las últimas 24 h
+    // (los links ya descargados se omiten por la DB, así que no hay duplicados)
+    const maxAge = type === "notify" ? 5 * 60 : 24 * 60 * 60;
 
     for (const msg of messages) {
       // Ignorar mensajes del historial (tienen timestamp muy antiguo)
       const msgTimestamp = Number(msg.messageTimestamp ?? 0);
-      const fiveMinutesAgo = Math.floor(Date.now() / 1000) - 300;
-      if (msgTimestamp < fiveMinutesAgo) {
+      if (msgTimestamp < Math.floor(Date.now() / 1000) - maxAge) {
         console.log(`[DEBUG] Mensaje antiguo ignorado (ts=${msgTimestamp})`);
         continue;
       }
@@ -108,15 +121,18 @@ export function setupMessageHandler(sock: WASocket): void {
 
       // Verificar que el grupo esté monitoreado
       const groupName = await getGroupName(sock, msg.key.remoteJid);
-      if (!groupName || !config.monitoredGroups.includes(groupName)) continue;
+      if (!groupName || !config.monitoredGroups.includes(groupName)) {
+        console.log(`[DEBUG] Grupo no monitoreado: "${groupName ?? msg.key.remoteJid}"`);
+        continue;
+      }
 
-      // Extraer texto del mensaje
-      const text =
-        msg.message?.conversation ??
-        msg.message?.extendedTextMessage?.text ??
-        "";
-
-      if (!text) continue;
+      const text = messageText(msg.message);
+      if (!text) {
+        // Sin contenido suele ser un mensaje que aún no se pudo descifrar (stub)
+        const kind = msg.message ? Object.keys(msg.message).join(",") : `sin contenido, stub=${msg.messageStubType}`;
+        console.log(`[DEBUG] Mensaje sin texto en "${groupName}" (${kind})`);
+        continue;
+      }
 
       console.log(`[DEBUG] Texto recibido: "${text}"`);
 

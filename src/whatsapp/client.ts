@@ -21,8 +21,9 @@ export async function startWhatsApp(): Promise<WASocket> {
     const sock = makeWASocket({
         auth: state,
         version,
+        // Sin historial completo, pero con la sincronización inicial por defecto: trae los mapeos LID
+        // que Baileys 7 necesita para los mensajes de grupo (con ella apagada no llegaban los links propios)
         syncFullHistory: false,
-        shouldSyncHistoryMessage: () => false,
     });
 
     current = sock;
